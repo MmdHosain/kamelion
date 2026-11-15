@@ -37,18 +37,16 @@ const Header = ({ onOpenAppointment, onOpenChat, onOpenMyAppointments }) => {
           <nav className="hidden lg:flex gap-7 items-center mr-8">
             <Link
               to="/"
-              className={`hover:text-primary transition-colors text-sm font-bold ${
-                location.pathname === '/' ? 'text-primary' : 'text-textDark/80'
-              }`}
+              className={`hover:text-primary transition-colors text-sm font-bold ${location.pathname === '/' ? 'text-primary' : 'text-textDark/80'
+                }`}
             >
               خانه
             </Link>
 
             <Link
               to="/about"
-              className={`hover:text-primary transition-colors text-sm font-bold ${
-                location.pathname === '/about' ? 'text-primary' : 'text-textDark/80'
-              }`}
+              className={`hover:text-primary transition-colors text-sm font-bold ${location.pathname === '/about' ? 'text-primary' : 'text-textDark/80'
+                }`}
             >
               آشنایی با پزشک
             </Link>
@@ -57,9 +55,8 @@ const Header = ({ onOpenAppointment, onOpenChat, onOpenMyAppointments }) => {
             <div className="group relative">
               <Link
                 to="/services/therapeutic"
-                className={`hover:text-primary transition-colors text-sm font-bold flex items-center gap-1 ${
-                  location.pathname.startsWith('/services') ? 'text-primary' : 'text-textDark/80'
-                }`}
+                className={`hover:text-primary transition-colors text-sm font-bold flex items-center gap-1 ${location.pathname.startsWith('/services') ? 'text-primary' : 'text-textDark/80'
+                  }`}
               >
                 خدمات
                 <ChevronDown className="w-3.5 h-3.5 transition-transform group-hover:rotate-180" />
@@ -75,7 +72,7 @@ const Header = ({ onOpenAppointment, onOpenChat, onOpenMyAppointments }) => {
                   to="/services/therapeutic"
                   className="block px-5 py-2.5 text-sm text-textDark/85 hover:text-primary hover:bg-bgLight/50 transition-colors font-medium"
                 >
-                  درمان بیماری‌ها و انکولوژی
+                  درمان بیماری‌ها
                 </Link>
               </div>
             </div>
@@ -84,11 +81,10 @@ const Header = ({ onOpenAppointment, onOpenChat, onOpenMyAppointments }) => {
             <div className="group relative">
               <Link
                 to="/resources"
-                className={`hover:text-primary transition-colors text-sm font-bold flex items-center gap-1 ${
-                  ['/resources', '/faq', '/video', '/videos'].includes(location.pathname)
+                className={`hover:text-primary transition-colors text-sm font-bold flex items-center gap-1 ${['/resources', '/faq', '/video', '/videos'].includes(location.pathname)
                     ? 'text-primary'
                     : 'text-textDark/80'
-                }`}
+                  }`}
               >
                 راهنما و منابع
                 <ChevronDown className="w-3.5 h-3.5 transition-transform group-hover:rotate-180" />

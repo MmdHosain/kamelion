@@ -35,7 +35,7 @@ const physicianSchema = {
 
 const AboutPage = () => {
   return (
-    <main 
+    <main
       className="flex-grow flex flex-col items-center w-full pt-28 md:pt-32 pb-20"
       style={{ animation: 'fadeIn 0.6s ease-out forwards' }}
     >
@@ -101,7 +101,7 @@ const AboutPage = () => {
               </li>
               <li className="flex items-start gap-2.5">
                 <CheckCircle2 className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                <span>دارای بورد تخصصی جراحی عمومی با رتبه ممتاز کشوری</span>
+                <span>دارای بورد تخصصی جراحی عمومی از دانشگاه علوم پزشکی تهران</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <CheckCircle2 className="w-5 h-5 text-primary shrink-0 mt-0.5" />
@@ -120,10 +120,10 @@ const AboutPage = () => {
                 <ShieldCheck className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                 <span>عضو انجمن جراحان پستان ایران</span>
               </li>
-              <li className="flex items-start gap-2.5">
+              {/* <li className="flex items-start gap-2.5">
                 <ShieldCheck className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                 <span>عضو جامعه جراحان عمومی و بین‌المللی</span>
-              </li>
+              </li> */}
               <li className="flex items-start gap-2.5">
                 <ShieldCheck className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                 <span>مولف مقالات متعدد پژوهشی در ژورنال‌های معتبر ISI</span>
@@ -146,7 +146,7 @@ const AboutPage = () => {
             </div>
           </div>
           <p className="text-sm md:text-base text-textDark/80 leading-relaxed font-medium">
-            دستیار هوشمند کلینیک کملین به منظور راهنمایی اولیه مراجعین، پاسخ به دغدغه‌های پرتکرار و تسهیل غربالگری زودهنگام بیماری‌های پستان راه‌اندازی گردیده است. تمامی سناریوها و الگوریتم‌های ارزیابی علائم این سامانه به طور مستقیم توسط دکتر نگار معشوری تدوین شده و به صورت مستمر بر اساس تازه‌ترین گایدلاین‌های انکولوژی و جراحی پستان بازبینی و اعتبارسنجی بالینی می‌شوند.
+            دستیار هوشمند به منظور راهنمایی اولیه مراجعین، پاسخ به دغدغه‌های پرتکرار و تسهیل غربالگری زودهنگام بیماری‌های پستان راه‌اندازی گردیده است. تمامی سناریوها و الگوریتم‌های ارزیابی علائم این سامانه به طور مستقیم توسط دکتر نگار معشوری تدوین شده و به صورت مستمر بر اساس تازه‌ترین گایدلاین‌های انکولوژی و جراحی پستان بازبینی و اعتبارسنجی بالینی می‌شوند.
           </p>
         </div>
 
