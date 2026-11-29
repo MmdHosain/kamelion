@@ -207,11 +207,10 @@ const MobileNavDrawer = ({
             <Link
               to="/"
               onClick={handleLinkClick}
-              className={`group flex items-center justify-between font-bold text-sm py-3 px-4 rounded-2xl transition-all duration-200 ${
-                location.pathname === '/'
+              className={`group flex items-center justify-between font-bold text-sm py-3 px-4 rounded-2xl transition-all duration-200 ${location.pathname === '/'
                   ? 'bg-gradient-to-r from-primary to-primary-dark text-white shadow-md shadow-primary/20'
                   : 'text-textDark bg-white/85 hover:bg-white hover:text-primary border border-primary/15 shadow-2xs'
-              }`}
+                }`}
             >
               <span className="flex items-center gap-3">
                 <Home size={18} className={location.pathname === '/' ? 'text-white' : 'text-primary'} />
@@ -224,11 +223,10 @@ const MobileNavDrawer = ({
             <Link
               to="/about"
               onClick={handleLinkClick}
-              className={`group flex items-center justify-between font-bold text-sm py-3 px-4 rounded-2xl transition-all duration-200 ${
-                location.pathname === '/about'
+              className={`group flex items-center justify-between font-bold text-sm py-3 px-4 rounded-2xl transition-all duration-200 ${location.pathname === '/about'
                   ? 'bg-gradient-to-r from-primary to-primary-dark text-white shadow-md shadow-primary/20'
                   : 'text-textDark bg-white/85 hover:bg-white hover:text-primary border border-primary/15 shadow-2xs'
-              }`}
+                }`}
             >
               <span className="flex items-center gap-3">
                 <UserCheck size={18} className={location.pathname === '/about' ? 'text-white' : 'text-primary'} />
@@ -250,9 +248,8 @@ const MobileNavDrawer = ({
                 </span>
                 <ChevronDown
                   size={16}
-                  className={`text-primary transition-transform duration-300 ${
-                    servicesOpen ? 'rotate-180' : ''
-                  }`}
+                  className={`text-primary transition-transform duration-300 ${servicesOpen ? 'rotate-180' : ''
+                    }`}
                 />
               </button>
 
@@ -273,7 +270,7 @@ const MobileNavDrawer = ({
                     className="flex items-center gap-2.5 text-xs font-bold py-2.5 px-3.5 rounded-xl text-textDark bg-white/70 hover:bg-white hover:text-primary border border-primary/10 hover:border-primary/30 shadow-2xs transition-all"
                   >
                     <HeartPulse size={14} className="text-primary shrink-0" />
-                    <span>درمان بیماری‌ها، توده‌ها و انکولوژی</span>
+                    <span>درمان بیماری‌ها، توده‌ها </span>
                   </Link>
                 </div>
               )}
@@ -292,9 +289,8 @@ const MobileNavDrawer = ({
                 </span>
                 <ChevronDown
                   size={16}
-                  className={`text-primary transition-transform duration-300 ${
-                    resourcesOpen ? 'rotate-180' : ''
-                  }`}
+                  className={`text-primary transition-transform duration-300 ${resourcesOpen ? 'rotate-180' : ''
+                    }`}
                 />
               </button>
 
