@@ -24,7 +24,7 @@ const CARDS_DATA = [
   },
   {
     id: '03',
-    title: 'خدمات درمانی و انکولوژی',
+    title: 'خدمات درمانی',
     desc: 'روش‌های درمان تخصصی بیماری‌های پستان، از تشخیص اولیه تا مراقبت‌های کامل.',
     link: '/services/therapeutic',
     isExternal: false,

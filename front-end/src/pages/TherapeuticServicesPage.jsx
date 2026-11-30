@@ -14,7 +14,7 @@ const therapeuticSchema = {
 
 const TherapeuticServicesPage = ({ onOpenAppointment }) => {
   return (
-    <main 
+    <main
       className="flex-grow flex flex-col items-center w-full pt-28 md:pt-32 pb-20"
       style={{ animation: 'fadeIn 0.6s ease-out forwards' }}
     >
@@ -31,21 +31,21 @@ const TherapeuticServicesPage = ({ onOpenAppointment }) => {
             خدمات درمانی
           </div>
           <h1 className="text-3xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-l from-primary to-primary-dark mb-4">
-            جراحی‌ها و درمان‌های انکولوژی و بیماری‌ها
+            جراحی‌ها و درمان‌های و بیماری‌ها
           </h1>
           <p className="text-textDark/75 max-w-2xl mx-auto font-medium text-sm md:text-base">
             ارائه کلیه خدمات تشخیصی، درمان بیماری‌های خوش‌خیم و بدخیم و جراحی‌های انکوپلاستی با بهره‌گیری از جدیدترین متدهای روز جهان.
           </p>
         </div>
 
-        {/* Section: درمان و انکولوژی */}
+        {/* Section: درمان و  */}
         <div id="treatment" className="mb-14">
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 rounded-2xl bg-primary text-white flex items-center justify-center shadow-md">
               <Activity className="w-6 h-6" />
             </div>
             <h2 className="text-2xl font-bold text-textDark">
-               فهرست خدمات درمانی و انکولوژی
+              فهرست خدمات درمانی
             </h2>
           </div>
 
@@ -53,7 +53,7 @@ const TherapeuticServicesPage = ({ onOpenAppointment }) => {
             <div className="bg-white/60 border border-primary/20 p-6 rounded-3xl shadow-sm hover:border-primary/40 transition-all">
               <h3 className="text-lg font-bold text-primary mb-2">جراحی‌های حفظ پستان (انکوپلاستی)</h3>
               <p className="text-sm text-textDark/80 leading-relaxed font-medium">
-                تخلیه ضایعات و تومورهای سرطانی همراه با حفظ ظاهر طبیعی و زیباسازی بافت پستان با تکنیک‌های پیشرفته جراحی پلاستیک و انکولوژی.
+                تخلیه ضایعات و تومورهای سرطانی همراه با حفظ ظاهر طبیعی و زیباسازی بافت پستان با تکنیک‌های پیشرفته جراحی پلاستیک.
               </p>
             </div>
 
