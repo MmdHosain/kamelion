@@ -22,8 +22,8 @@
 | Outbound HTTP | Synchronous `httpx` calls to the AI service and PanelChi |
 | Content processing | `nh3` HTML sanitization, Pillow image validation/WebP conversion |
 | Calendar formatting | `jdatetime` for Jalali SMS dates and dashboard labels |
-| Serving | Gunicorn WSGI in Docker (3 workers); standard ASGI entry point also present |
-| Browser access | `django-cors-headers`; checked-in CORS/CSRF origins are localhost:5173 and 127.0.0.1:5173 |
+| Serving | Gunicorn WSGI in Docker (`gthread`, 2 workers × 4 threads, `--preload`, `--max-requests 1000`); standard ASGI entry point also present |
+| Browser access | `django-cors-headers`; `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, and `CSRF_TRUSTED_ORIGINS` read from env (defaulting to localhost:5173 / 127.0.0.1:5173, plus `SITE_DOMAIN` in CSRF origins) |
 
 `requirements.txt` declares lower bounds, not a locked dependency set. `backend_core/package.json` contains a `dom` dependency and is not used by Django or its Docker runtime.
 
