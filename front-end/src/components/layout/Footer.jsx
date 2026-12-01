@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import RibbonLogo from '../ui/RibbonLogo';
+import { getCurrentJalaliYearPersian } from '../../utils/jalaliDateUtils';
 
 const Footer = () => {
   return (
@@ -10,7 +11,7 @@ const Footer = () => {
     >
       <div className="flex items-center gap-2.5">
         <RibbonLogo className="w-5 h-5" />
-        <p>© ۱۴۰۳ دکتر نگار معشوری — متخصص جراحی پستان. تمامی حقوق محفوظ است.</p>
+        <p>© {getCurrentJalaliYearPersian()} دکتر نگار معشوری — متخصص جراحی پستان. تمامی حقوق محفوظ است.</p>
       </div>
       <div className="flex gap-4">
         <Link to="/faq" className="hover:text-primary transition-colors">
