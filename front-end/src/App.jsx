@@ -24,6 +24,8 @@ const FaqPage = lazy(() => import('./pages/FaqPage'));
 const ResourcesPage = lazy(() => import('./pages/ResourcesPage'));
 const ArticleDetailPage = lazy(() => import('./pages/ArticleDetailPage'));
 const VideoPage = lazy(() => import('./pages/VideoPage'));
+const TermsOfUsePage = lazy(() => import('./pages/TermsOfUsePage'));
+const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
 
 /* Admin Pages: Heaviest chunks completely isolated from public visitors */
 const AdminPage = lazy(() => import('./pages/admin/AdminPage'));
@@ -125,6 +127,8 @@ const App = () => {
           <Route path="/articles/:slug" element={<ArticleRedirect />} />
           <Route path="/video" element={<Navigate to="/videos" replace />} />
           <Route path="/videos" element={<VideoPage />} />
+          <Route path="/terms-of-use" element={<TermsOfUsePage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
 
           <Route path="/admin/login" element={<AdminLogin />} />
 

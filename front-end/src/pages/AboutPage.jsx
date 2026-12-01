@@ -2,6 +2,7 @@ import React from 'react';
 import { Award, GraduationCap, BookOpen, Stethoscope, CheckCircle2, ShieldCheck, HeartPulse, ArrowLeft, Bot, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SEO, { SITE_URL } from '../components/seo/SEO';
+import { DOCTOR_IRIMC } from '../constants/clinicCredentials';
 
 const physicianSchema = {
   '@context': 'https://schema.org',
@@ -50,7 +51,7 @@ const AboutPage = () => {
         <div className="text-center mb-10">
           <div className="inline-flex items-center gap-2 bg-primary/10 text-primary border border-primary/20 px-3.5 py-1 rounded-full text-xs font-bold mb-3 shadow-2xs">
             <Stethoscope className="w-3.5 h-3.5" />
-            <span>شماره نظام پزشکی: معتبر و رسمی | جراح پستان</span>
+            <a href={DOCTOR_IRIMC.url} target="_blank" rel="noopener noreferrer" className="hover:underline">شماره نظام پزشکی: {DOCTOR_IRIMC.number} | فلوشیپ جراحی پستان</a>
           </div>
           <h1 className="text-3xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-l from-primary to-primary-dark mb-4">
             دکتر نگار معشوری
