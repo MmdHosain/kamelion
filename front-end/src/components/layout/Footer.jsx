@@ -14,7 +14,7 @@ const Footer = () => {
         <p>© {getCurrentJalaliYearPersian()} دکتر نگار معشوری — متخصص جراحی پستان. تمامی حقوق محفوظ است.</p>
       </div>
       <div className="flex gap-4">
-        <Link to="/faq" className="hover:text-primary transition-colors">
+        <Link to="/terms-of-use" className="hover:text-primary transition-colors">
           قوانین و مقررات
         </Link>
         <span>|</span>
