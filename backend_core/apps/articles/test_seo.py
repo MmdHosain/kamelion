@@ -30,7 +30,7 @@ class HeadParser(HTMLParser):
             self.canonical = attrs["href"]
 
 
-@override_settings(SITE_DOMAIN=ORIGIN)
+@override_settings(SITE_DOMAIN=ORIGIN, ALLOWED_HOSTS=["*"])
 class SEOTests(TestCase):
     @classmethod
     def setUpTestData(cls):
