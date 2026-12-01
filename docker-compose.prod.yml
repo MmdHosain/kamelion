@@ -107,4 +107,4 @@ networks:
     name: kamelion_default
   caddy:
     external: true
-    name: nix-website_default
+    name: proxy
