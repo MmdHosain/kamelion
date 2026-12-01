@@ -15,7 +15,7 @@
 
 | Area | Checked-in implementation |
 |---|---|
-| Runtime / framework | Python, Django (`django>=4.2`), DRF (`>=3.15`); Docker base `python:3.10-slim` |
+| Runtime / framework | Python, Django (`django>=5.2,<5.3`, 5.2 LTS), DRF (`>=3.15,<4.0`); Docker base `python:3.12-slim` |
 | Authentication | SimpleJWT (`>=5.3`), refresh-token blacklist app; Django sessions for `/admin/` |
 | Database | PostgreSQL through `psycopg2-binary`; Compose uses PostgreSQL 16 |
 | Configuration | Single `config/settings.py`, environment values through `python-decouple` |
