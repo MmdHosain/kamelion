@@ -223,3 +223,11 @@ export function toPersianDigits(num) {
   return String(num).replace(/\d/g, (x) => persianDigits[Number(x)]);
 }
 
+
+/**
+ * Returns the current Jalali year formatted with Persian digits (e.g. "۱۴۰۵")
+ */
+export function getCurrentJalaliYearPersian(date = new Date()) {
+  const { jy } = dateToJalali(date);
+  return toPersianDigits(jy);
+}

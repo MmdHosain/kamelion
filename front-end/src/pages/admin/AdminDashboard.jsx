@@ -12,7 +12,7 @@ import {
 } from 'recharts';
 import { TrendingUp, Users, Calendar, CheckCircle2, DollarSign, Activity, Loader2 } from 'lucide-react';
 import { adminApi } from '../../api/admin';
-import { toPersianDigits } from '../../utils/jalaliDateUtils';
+import { toPersianDigits, getCurrentJalaliYearPersian } from '../../utils/jalaliDateUtils';
 
 const DEFAULT_STATISTICS_DATA = [
   { month: 'فروردین', value: 120 },
@@ -153,7 +153,7 @@ const AdminDashboard = () => {
               روند ویزیت‌های ۶ ماه اخیر
             </h3>
             <span className="text-[11px] sm:text-xs bg-primary/10 text-primary font-bold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-xl">
-              سال ۱۴۰۳
+              سال {getCurrentJalaliYearPersian()}
             </span>
           </div>
 
