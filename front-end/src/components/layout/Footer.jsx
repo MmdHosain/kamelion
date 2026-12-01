@@ -18,7 +18,7 @@ const Footer = () => {
           قوانین و مقررات
         </Link>
         <span>|</span>
-        <Link to="/faq" className="hover:text-primary transition-colors">
+        <Link to="/privacy-policy" className="hover:text-primary transition-colors">
           حریم خصوصی
         </Link>
       </div>
