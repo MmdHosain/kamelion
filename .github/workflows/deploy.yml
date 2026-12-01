@@ -207,7 +207,7 @@ jobs:
 
           # Connection 1: Sync production compose file from repository.
           "${SSH[@]}" "$VPS_USER@$VPS_HOST" \
-            'mkdir -p /root/kamelion && cat > /root/kamelion/docker-compose.prod.yml.tmp && mv /root/kamelion/docker-compose.prod.yml.tmp /root/kamelion/docker-compose.prod.yml' \
+            'mkdir -p /opt/kamelion && cat > /opt/kamelion/docker-compose.prod.yml.tmp && mv /opt/kamelion/docker-compose.prod.yml.tmp /opt/kamelion/docker-compose.prod.yml' \
             < docker-compose.prod.yml
 
           # Connection 2: Authenticate Docker on the VPS.
@@ -219,7 +219,7 @@ jobs:
           "${SSH[@]}" "$VPS_USER@$VPS_HOST" 'bash -se' <<'REMOTE'
           set -Eeuo pipefail
 
-          cd /root/kamelion
+          cd /opt/kamelion
 
           test -f docker-compose.prod.yml || {
             echo "ERROR: docker-compose.prod.yml not found"
