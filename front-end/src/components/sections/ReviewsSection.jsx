@@ -120,9 +120,9 @@ const ReviewsSection = () => {
   // Calculate average rating
   const avgRating = approvedComments.length
     ? (
-        approvedComments.reduce((acc, c) => acc + (c.rating || 5), 0) /
-        approvedComments.length
-      ).toFixed(1)
+      approvedComments.reduce((acc, c) => acc + (c.rating || 5), 0) /
+      approvedComments.length
+    ).toFixed(1)
     : '5.0';
 
   return (
@@ -136,7 +136,7 @@ const ReviewsSection = () => {
             تجربه بیماران و همراهان
           </h2>
           <p className="text-textDark/70 text-sm mt-1">
-            صداقت در درمان و همراهی در تک‌تک مراحل بهبودی
+            همراهی در تک‌تک مراحل بهبودی
           </p>
         </div>
       </div>
@@ -146,32 +146,33 @@ const ReviewsSection = () => {
         {approvedComments.slice(0, 4).map((comment, index) => {
           const t = THEMES_LIST[index % THEMES_LIST.length];
           return (
-          <div
-            key={comment.id}
-            className={`${t.bg} border ${t.border} shadow-sm p-6 rounded-3xl transition-all duration-300 flex flex-col justify-between`}
-          >
-            <div>
-              <div className={`flex items-center gap-1 mb-4 ${t.star}`}>
-                {[...Array(comment.rating || 5)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-current" />
-                ))}
+            <div
+              key={comment.id}
+              className={`${t.bg} border ${t.border} shadow-sm p-6 rounded-3xl transition-all duration-300 flex flex-col justify-between`}
+            >
+              <div>
+                <div className={`flex items-center gap-1 mb-4 ${t.star}`}>
+                  {[...Array(comment.rating || 5)].map((_, i) => (
+                    <Star key={i} className="w-4 h-4 fill-current" />
+                  ))}
+                </div>
+                <p className="text-textDark/90 font-medium leading-relaxed text-sm md:text-base mb-5">
+                  «{comment.text}»
+                </p>
               </div>
-              <p className="text-textDark/90 font-medium leading-relaxed text-sm md:text-base mb-5">
-                «{comment.text}»
-              </p>
-            </div>
 
-            <div className={`flex items-center gap-3 pt-3 border-t ${t.borderTop}`}>
-              <div className={`w-10 h-10 rounded-full bg-gradient-to-br ${t.gradient} flex items-center justify-center text-sm font-bold text-white shadow-md`}>
-                {comment.avatar}
-              </div>
-              <div className="flex flex-col">
-                <span className={`text-sm font-bold ${t.text}`}>{comment.name}</span>
-                <span className="text-textDark/50 text-xs">{toPersianDigits(comment.date)}</span>
+              <div className={`flex items-center gap-3 pt-3 border-t ${t.borderTop}`}>
+                <div className={`w-10 h-10 rounded-full bg-gradient-to-br ${t.gradient} flex items-center justify-center text-sm font-bold text-white shadow-md`}>
+                  {comment.avatar}
+                </div>
+                <div className="flex flex-col">
+                  <span className={`text-sm font-bold ${t.text}`}>{comment.name}</span>
+                  <span className="text-textDark/50 text-xs">{toPersianDigits(comment.date)}</span>
+                </div>
               </div>
             </div>
-          </div>
-        )})}
+          )
+        })}
       </div>
 
       {/* View All Action Bar */}
@@ -230,9 +231,8 @@ const ReviewsSection = () => {
               {[1, 2, 3, 4, 5].map((star) => (
                 <Star
                   key={star}
-                  className={`w-5 h-5 ${
-                    formData.rating >= star ? 'fill-current' : 'text-gray-300'
-                  }`}
+                  className={`w-5 h-5 ${formData.rating >= star ? 'fill-current' : 'text-gray-300'
+                    }`}
                   onClick={() => setFormData({ ...formData, rating: star })}
                 />
               ))}
@@ -329,11 +329,10 @@ const ReviewsSection = () => {
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
                   <button
                     onClick={() => setSelectedRating('all')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
-                      selectedRating === 'all'
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${selectedRating === 'all'
                         ? 'bg-primary text-white shadow-sm'
                         : 'bg-white/60 text-textDark/70 hover:bg-white/90 border border-primary/15'
-                    }`}
+                      }`}
                   >
                     همه ({toPersianDigits(approvedComments.length)})
                   </button>
@@ -344,11 +343,10 @@ const ReviewsSection = () => {
                       <button
                         key={star}
                         onClick={() => setSelectedRating(String(star))}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1 ${
-                          selectedRating === String(star)
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1 ${selectedRating === String(star)
                             ? 'bg-amber-500 text-white shadow-sm'
                             : 'bg-white/60 text-textDark/70 hover:bg-white/90 border border-primary/15'
-                        }`}
+                          }`}
                       >
                         <span>{toPersianDigits(star)}</span>
                         <Star className="w-3 h-3 fill-current" />
@@ -382,34 +380,35 @@ const ReviewsSection = () => {
                     {filteredComments.map((comment, index) => {
                       const t = THEMES_LIST[index % THEMES_LIST.length];
                       return (
-                      <div
-                        key={comment.id}
-                        className={`${t.bg} border ${t.border} rounded-2xl p-5 shadow-sm transition-all duration-200 flex flex-col justify-between`}
-                      >
-                        <div>
-                          <div className="flex items-center justify-between gap-2 mb-3">
-                            <div className={`flex items-center gap-1 ${t.star}`}>
-                              {[...Array(comment.rating || 5)].map((_, i) => (
-                                <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                              ))}
+                        <div
+                          key={comment.id}
+                          className={`${t.bg} border ${t.border} rounded-2xl p-5 shadow-sm transition-all duration-200 flex flex-col justify-between`}
+                        >
+                          <div>
+                            <div className="flex items-center justify-between gap-2 mb-3">
+                              <div className={`flex items-center gap-1 ${t.star}`}>
+                                {[...Array(comment.rating || 5)].map((_, i) => (
+                                  <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                                ))}
+                              </div>
+                              <span className="text-textDark/45 text-[11px] font-medium">{toPersianDigits(comment.date)}</span>
                             </div>
-                            <span className="text-textDark/45 text-[11px] font-medium">{toPersianDigits(comment.date)}</span>
+                            <p className="text-textDark/90 font-medium leading-relaxed text-xs md:text-sm mb-4">
+                              «{comment.text}»
+                            </p>
                           </div>
-                          <p className="text-textDark/90 font-medium leading-relaxed text-xs md:text-sm mb-4">
-                            «{comment.text}»
-                          </p>
-                        </div>
 
-                        <div className={`flex items-center gap-2.5 pt-3 border-t ${t.borderTop}`}>
-                          <div className={`w-8 h-8 rounded-full bg-gradient-to-br ${t.gradient} flex items-center justify-center text-xs font-bold text-white shadow-md shrink-0`}>
-                            {comment.avatar}
-                          </div>
-                          <div className="flex flex-col">
-                            <span className={`text-xs font-bold ${t.text}`}>{comment.name}</span>
+                          <div className={`flex items-center gap-2.5 pt-3 border-t ${t.borderTop}`}>
+                            <div className={`w-8 h-8 rounded-full bg-gradient-to-br ${t.gradient} flex items-center justify-center text-xs font-bold text-white shadow-md shrink-0`}>
+                              {comment.avatar}
+                            </div>
+                            <div className="flex flex-col">
+                              <span className={`text-xs font-bold ${t.text}`}>{comment.name}</span>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    )})}
+                      )
+                    })}
                   </div>
                 )}
               </div>
