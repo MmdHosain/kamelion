@@ -3,6 +3,7 @@ import { Award, GraduationCap, BookOpen, Stethoscope, CheckCircle2, ShieldCheck,
 import { Link } from 'react-router-dom';
 import SEO, { SITE_URL } from '../components/seo/SEO';
 import { DOCTOR_IRIMC } from '../constants/clinicCredentials';
+import doctorImg from '../assets/images/doctor.webp';
 
 const physicianSchema = {
   '@context': 'https://schema.org',
@@ -64,17 +65,12 @@ const AboutPage = () => {
         {/* Bio & Intro Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center mb-12">
           <div className="md:col-span-1 flex justify-center">
-            <div className="relative w-56 h-56 md:w-64 md:h-64 rounded-[2.5rem] bg-gradient-to-br from-primary/20 to-primary-dark/20 border border-primary/30 flex items-center justify-center shadow-xl p-4">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.2"
-                className="w-32 h-32 text-primary"
-              >
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4 20c0-4.4 3.6-7 8-7s8 2.6 8 7" />
-              </svg>
+            <div className="relative w-56 h-56 md:w-64 md:h-64 rounded-[2.5rem] bg-gradient-to-br from-primary/20 to-primary-dark/20 border border-primary/30 overflow-hidden shadow-xl">
+              <img
+                src={doctorImg}
+                alt="دکتر نگار معشوری - متخصص جراحی پستان"
+                className="w-full h-full object-cover object-center"
+              />
             </div>
           </div>
 
