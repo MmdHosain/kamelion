@@ -12,6 +12,9 @@ const FALLBACK_CATEGORIES = [
 const FALLBACK_ARTICLES = [
   {
     id: 1,
+    article_type: 'internal',
+    external_url: '',
+    source_name: '',
     title: 'راهنمای جامع خودآزمایی ماهانه پستان در منزل',
     slug: 'monthly-breast-self-exam-guide',
     excerpt: 'چگونگی لمس صحیح، زمان مناسب خودآزمایی در سیکل ماهانه و نشانه‌هایی که باید به آنها توجه کنید.',
@@ -49,6 +52,9 @@ const FALLBACK_ARTICLES = [
   },
   {
     id: 2,
+    article_type: 'internal',
+    external_url: '',
+    source_name: '',
     title: 'تفاوت‌های کیست، فیبروآدنوم و توده‌های بدخیم',
     slug: 'breast-cysts-vs-fibroadenoma-vs-tumors',
     excerpt: 'آشنایی با انواع ضایعات خوش‌خیم و بدخیم پستان، روش‌های تشخیص قطعی با سونوگرافی و پروتکل درمان.',
@@ -81,6 +87,9 @@ const FALLBACK_ARTICLES = [
   },
   {
     id: 3,
+    article_type: 'internal',
+    external_url: '',
+    source_name: '',
     title: 'مراقبت‌های ضروری قبل و بعد از جراحی ماموپلاستی و انکوپلاستی',
     slug: 'post-op-mammoplasty-oncoplasty-care',
     excerpt: 'نکات کلیدی برای دوره نقاهت آسان، تغذیه مناسب، استفاده از سوتین طبی و کاهش ورم پس از عمل.',
@@ -110,6 +119,9 @@ const FALLBACK_ARTICLES = [
   },
   {
     id: 4,
+    article_type: 'internal',
+    external_url: '',
+    source_name: '',
     title: 'تغذیه و سبک زندگی در پیشگیری از بیماری‌های پستان',
     slug: 'diet-and-lifestyle-breast-health',
     excerpt: 'نقش ورزش، وزن متناسب، رژیم غذایی سرشار از آنتی‌اکسیدان‌ها و مدیریت استرس در سلامت پستان.',
@@ -139,6 +151,51 @@ const FALLBACK_ARTICLES = [
     created_at: '2026-02-14T15:20:00Z',
     updated_at: '2026-02-15T10:00:00Z',
   },
+  {
+    id: 101,
+    article_type: 'external',
+    external_url: 'https://pubmed.ncbi.nlm.nih.gov/',
+    source_name: 'PubMed (NCBI)',
+    title: 'ارزیابی نتایج زیبایی و انکولوژیک در جراحی انکوپلاستی پستان',
+    slug: 'oncoplastic-breast-surgery-outcomes-pubmed',
+    excerpt: 'مقاله پژوهشی منتشرشده درباره ایمنی انکولوژیک و رضایت بیماران در تکنیک‌های نوین جراحی حفظ پستان.',
+    cover_image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=80',
+    category: { id: 3, name: 'جراحی‌های زیبایی و درمانی', slug: 'surgeries' },
+    author_name: 'دکتر نگار معشوری',
+    reading_time_minutes: 1,
+    created_at: '2026-05-01T10:00:00Z',
+    published_at: '2026-05-01T10:00:00Z',
+  },
+  {
+    id: 102,
+    article_type: 'external',
+    external_url: 'https://www.sciencedirect.com/',
+    source_name: 'ScienceDirect',
+    title: 'نقش ماموگرافی سه‌بعدی در تشخیص زودهنگام ضایعات غیرقابل لمس',
+    slug: '3d-mammography-early-detection-sciencedirect',
+    excerpt: 'بررسی دقت تشخیصی توموسنتز دیجیتال پستان در مقایسه با ماموگرافی استاندارد در بانوان با بافت متراکم.',
+    cover_image: 'https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=1200&q=80',
+    category: { id: 1, name: 'پیشگیری و غربالگری', slug: 'screening' },
+    author_name: 'دکتر نگار معشوری',
+    reading_time_minutes: 1,
+    created_at: '2026-04-12T09:00:00Z',
+    published_at: '2026-04-12T09:00:00Z',
+  },
+  {
+    id: 103,
+    article_type: 'external',
+    external_url: 'https://jamanetwork.com/',
+    source_name: 'JAMA Oncology',
+    title: 'پروتکل‌های نوین پیگیری بیماران پس از درمان ضایعات خوش‌خیم و بدخیم پستان',
+    slug: 'breast-follow-up-protocols-jama',
+    excerpt: 'راهنمای بالینی زمان‌بندی سونوگرافی و معاینات دوره‌ای بر اساس دسته‌بندی ریسک بیمار.',
+    cover_image: 'https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?auto=format&fit=crop&w=1200&q=80',
+    category: { id: 2, name: 'بیماری‌های پستان', slug: 'breast-diseases' },
+    author_name: 'دکتر نگار معشوری',
+    reading_time_minutes: 1,
+    created_at: '2026-03-18T11:30:00Z',
+    published_at: '2026-03-18T11:30:00Z',
+  },
 ];
 
 export const articleService = {
@@ -146,12 +203,15 @@ export const articleService = {
    * دریافت لیست مقالات منتشرشده همراه با فیلتر دسته‌بندی و جستجو
    * GET /api/articles/
    */
-  getArticles: async ({ category = '', search = '', page = 1 } = {}) => {
+  getArticles: async ({ category = '', search = '', page = 1, articleType = '' } = {}) => {
     try {
       const params = {};
       if (category && category !== 'all') params.category = category;
       if (search) params.search = search;
       if (page) params.page = page;
+      if (articleType === 'internal' || articleType === 'external') {
+        params.article_type = articleType;
+      }
 
       const response = await apiClient.get('/articles/', { params });
       return response.data;
@@ -160,6 +220,9 @@ export const articleService = {
       
       // Local fallback filtering
       let filtered = [...FALLBACK_ARTICLES];
+      if (articleType === 'internal' || articleType === 'external') {
+        filtered = filtered.filter((a) => (a.article_type || 'internal') === articleType);
+      }
       if (category && category !== 'all') {
         filtered = filtered.filter(
           (a) => a.category?.slug === category || a.category?.name === category

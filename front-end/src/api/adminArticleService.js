@@ -7,6 +7,9 @@ const ADMIN_ARTICLES_LOCAL_KEY = 'kamelion_admin_articles_cache_v1';
 const DEFAULT_INITIAL_ARTICLES = [
   {
     id: 1,
+    article_type: 'internal',
+    external_url: '',
+    source_name: '',
     title: 'راهنمای جامع خودآزمایی ماهانه پستان در منزل',
     slug: 'monthly-breast-self-exam-guide',
     excerpt: 'چگونگی لمس صحیح، زمان مناسب خودآزمایی در سیکل ماهانه و نشانه‌هایی که باید به آنها توجه کنید.',
@@ -23,6 +26,9 @@ const DEFAULT_INITIAL_ARTICLES = [
   },
   {
     id: 2,
+    article_type: 'internal',
+    external_url: '',
+    source_name: '',
     title: 'تفاوت‌های کیست، فیبروآدنوم و توده‌های بدخیم',
     slug: 'breast-cysts-vs-fibroadenoma-vs-tumors',
     excerpt: 'آشنایی با انواع ضایعات خوش‌خیم و بدخیم پستان، روش‌های تشخیص قطعی با سونوگرافی و پروتکل درمان.',
@@ -39,6 +45,9 @@ const DEFAULT_INITIAL_ARTICLES = [
   },
   {
     id: 3,
+    article_type: 'internal',
+    external_url: '',
+    source_name: '',
     title: 'مراقبت‌های بعد از بیوپسی سوزنی پستان (پیش‌نویس)',
     slug: 'post-core-needle-biopsy-care',
     excerpt: 'اقدامات ۲۴ ساعت اول پس از نمونه‌برداری، کنترل درد و نشانه‌های طبیعی.',
@@ -82,10 +91,13 @@ export const adminArticleService = {
    * دریافت کل مقالات ادمین (پیش‌نویس‌ها و منتشرشده‌ها)
    * GET /api/admin/articles/
    */
-  getArticles: async ({ status = '', search = '' } = {}) => {
+  getArticles: async ({ status = '', search = '', articleType = '' } = {}) => {
     try {
       const params = {};
       if (status && status !== 'all') params.status = status;
+      if (articleType === 'internal' || articleType === 'external') {
+        params.article_type = articleType;
+      }
       if (search) params.search = search;
 
       const response = await apiClient.get('/admin/articles/', { params });
@@ -97,6 +109,9 @@ export const adminArticleService = {
       let list = getLocalArticles();
       if (status && status !== 'all') {
         list = list.filter((a) => a.status === status);
+      }
+      if (articleType === 'internal' || articleType === 'external') {
+        list = list.filter((a) => (a.article_type || 'internal') === articleType);
       }
       if (search) {
         const q = search.trim().toLowerCase();
