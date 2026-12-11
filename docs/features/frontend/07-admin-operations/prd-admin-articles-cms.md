@@ -12,6 +12,7 @@
   - کارتابل لیست و مدیریت مقالات: `src/pages/admin/AdminArticles.jsx`
   - فرم ایجاد و ویرایش مقاله: `src/pages/admin/AdminArticleEditor.jsx`
   - ویرایشگر متن غنی (Rich Text Editor): `src/components/admin/articles/SimpleRichEditor.jsx`
+  - فیلدهای مقاله خارجی: `src/components/admin/articles/ExternalArticleFields.jsx`
   - دکمه و مبدل ورود متن از فایل: `src/components/admin/articles/FileTextImporter.jsx`
   - کادر آپلود تصویر شاخص: `src/components/admin/articles/CoverImageUploader.jsx`
 - **سرویس‌های فرانت‌اند:**
@@ -43,7 +44,8 @@
 3. **دکمه اقدام اصلی:** دکمه «+ نوشتن مقاله جدید» با رنگ پریمری در بالای صفحه.
 
 #### ۳.۲. فرم ایجاد و ویرایش مقاله (`AdminArticleEditor.jsx`)
-فرم شامل فیلدهای ساده و استاندارد زیر است:
+فرم از دو حالت «محتوای آموزشی داخلی» (`internal`) و «مقاله خارجی (لینک معتبر)» (`external`) پشتیبانی می‌کند و شامل فیلدهای زیر است:
+- در حالت `external`: عنوان (اجباری)، لینک مستقیم مقاله `external_url` (اجباری)، تصویر بنر با آپلود فایل `cover_image` (اجباری)، نام سایت/ژورنال منبع `source_name` (اختیاری)، دسته‌بندی و خلاصه (اختیاری) نمایش داده شده و ادیتور متن/ویدیو مخفی می‌شود.
 1. **عنوان مقاله (Title):** فیلد ورودی متنی اجباری.
 2. **نامک یکتا (Slug):** تولید خودکار از روی عنوان یا امکان ورود دستی با حروف انگلیسی/فارسی.
 3. **دسته‌بندی (Category):** منوی کشویی انتخاب دسته‌بندی موضوعی.
