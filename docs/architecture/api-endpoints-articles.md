@@ -26,14 +26,15 @@ Article/category IDs are integers. Public detail uses `<str:slug>`, supporting U
 
 ## Public lists and detail
 
-`GET /api/articles/` accepts `category` (category slug), `search` (case-insensitive title/excerpt match), `page`, and `page_size` (default 10, max 50). Only published records are returned, ordered by `-published_at, -created_at`.
+`GET /api/articles/` accepts `category` (category slug), `article_type` (or `type`: `internal` | `external`), `search` (case-insensitive title/excerpt match), `page`, and `page_size` (default 10, max 50). Only published records are returned, ordered by `-published_at, -created_at`.
 
 ```json
 {
   "count":1,"next":null,"previous":null,
   "results":[{
-    "id":1,"title":"Example article","slug":"example-article","excerpt":"Summary.",
-    "cover_image":null,"category":{"id":1,"name":"Education","slug":"education"},
+    "id":1,"title":"Example article","slug":"example-article",
+    "article_type":"internal","external_url":"","source_name":"",
+    "excerpt":"Summary.","cover_image":null,"category":{"id":1,"name":"Education","slug":"education"},
     "author_name":"Example Author","reading_time_minutes":1,
     "created_at":"2026-10-17T10:00:00Z","published_at":"2026-10-17T10:01:00Z"
   }]
@@ -48,14 +49,15 @@ Public and admin category lists return `{id, name, slug, description}` items, or
 
 ## Admin writes and reads
 
-Admin list accepts `status=draft|published`, `search` (title/excerpt), `page`, and `page_size` (default 10, max 50), ordered by descending creation time. Other status values are ignored. There is no implemented admin category/author filter.
+Admin list accepts `status=draft|published`, `article_type=internal|external` (or `type`), `search` (title/excerpt), `page`, and `page_size` (default 10, max 50), ordered by descending creation time. Other status values are ignored. There is no implemented admin category/author filter.
 
 Admin list, retrieve, create, and update all use the write serializer's response shape:
 
 ```json
 {
-  "id":1,"title":"Example article","slug":"example-article","excerpt":"Summary.",
-  "content":"<p>Sanitized article text.</p>","cover_image":null,"video_embed_url":"",
+  "id":1,"title":"Example article","slug":"example-article",
+  "article_type":"internal","external_url":"","source_name":"",
+  "excerpt":"Summary.","content":"<p>Sanitized article text.</p>","cover_image":null,"video_embed_url":"",
   "category":1,"status":"draft","reading_time_minutes":1,"published_at":null
 }
 ```
@@ -65,10 +67,13 @@ Here `category` is an integer ID or null, rather than the nested public object.
 | Writable field | Contract |
 |---|---|
 | `title` | Required on create/PUT, nonblank, max 255 |
-| `content` | Required on create/PUT, HTML sanitized on write |
+| `article_type` | `internal` (default) or `external` |
+| `external_url` | Required when `article_type=external` (`http://` or `https://`, max 500) |
+| `source_name` | Optional/blank, max 150 (publisher/journal name for external articles) |
+| `content` | Required when `article_type=internal`, optional/blank for `external`; HTML sanitized on write |
 | `slug` | Optional, max 280, Unicode allowed; generated uniquely from title on create if omitted; `categories` and `upload-image` are reserved |
 | `excerpt` | Optional/blank, max 600 |
-| `cover_image` | Optional/null multipart image upload; processed as below |
+| `cover_image` | Required when `article_type=external`; optional/null multipart image upload for `internal`; processed as below |
 | `video_embed_url` | Optional/blank, max 500; plain URL or iframe snippet whose `src` is extracted |
 | `category` | Optional existing category ID or null |
 | `status` | `draft` (default) or `published` |

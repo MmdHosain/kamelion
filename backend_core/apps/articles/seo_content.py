@@ -63,7 +63,9 @@ def preview_context(raw_path):
     # Always check current publication before reading cached HTML. This also works
     # across Gunicorn workers and for QuerySet.update() without save signals.
     article = Article.objects.filter(
-        slug=match.group(1), status=Article.PUBLISHED
+        slug=match.group(1),
+        status=Article.PUBLISHED,
+        article_type=Article.INTERNAL,
     ).only("id", "title", "slug", "excerpt", "cover_image").first()
     if article is None:
         return None

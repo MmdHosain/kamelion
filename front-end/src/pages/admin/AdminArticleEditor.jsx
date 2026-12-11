@@ -13,6 +13,8 @@ import {
   Video,
   Layers,
   Plus,
+  FileText,
+  ExternalLink,
 } from 'lucide-react';
 import adminArticleService from '../../api/adminArticleService';
 import articleService from '../../api/articleService';
@@ -20,6 +22,7 @@ import SimpleRichEditor from '../../components/admin/articles/SimpleRichEditor';
 import CoverImageUploader from '../../components/admin/articles/CoverImageUploader';
 import FileTextImporter from '../../components/admin/articles/FileTextImporter';
 import CategoryManagerModal from '../../components/admin/articles/CategoryManagerModal';
+import ExternalArticleFields from '../../components/admin/articles/ExternalArticleFields';
 import ArticleMediaEmbed from '../../components/articles/ArticleMediaEmbed';
 import { useOfflineArticleSync } from '../../hooks/useOfflineArticleSync';
 
@@ -43,6 +46,9 @@ const AdminArticleEditor = () => {
   const [feedback, setFeedback] = useState(null);
 
   // Form State
+  const [articleType, setArticleType] = useState('internal');
+  const [externalUrl, setExternalUrl] = useState('');
+  const [sourceName, setSourceName] = useState('');
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
   const [category, setCategory] = useState('');
@@ -105,6 +111,9 @@ const AdminArticleEditor = () => {
 
   const populateForm = (data) => {
     if (!data) return;
+    setArticleType(data.article_type === 'external' ? 'external' : 'internal');
+    setExternalUrl(data.external_url || '');
+    setSourceName(data.source_name || '');
     setTitle(data.title || '');
     setSlug(data.slug || '');
     setCategory(data.category || data.category_detail?.id || '');
@@ -129,7 +138,23 @@ const AdminArticleEditor = () => {
       return;
     }
 
-    if (!content.trim()) {
+    if (articleType === 'external') {
+      const trimmedUrl = externalUrl.trim();
+      if (!trimmedUrl || !/^https?:\/\/.+/i.test(trimmedUrl)) {
+        setFeedback({
+          type: 'error',
+          text: 'لطفاً لینک معتبر مقاله (شروع‌شده با http:// یا https://) را وارد کنید.',
+        });
+        return;
+      }
+      if (!coverImage) {
+        setFeedback({
+          type: 'error',
+          text: 'آپلود تصویر بنر برای مقاله خارجی الزامی است.',
+        });
+        return;
+      }
+    } else if (!content.trim()) {
       setFeedback({ type: 'error', text: 'محتوای مقاله نمی‌تواند خالی باشد.' });
       return;
     }
@@ -142,34 +167,51 @@ const AdminArticleEditor = () => {
 
     if (isNewFile) {
       const formData = new FormData();
+      formData.append('article_type', articleType);
       formData.append('title', title.trim());
-      formData.append('content', content);
+      formData.append('content', articleType === 'external' ? '' : content);
       formData.append('status', targetStatus);
+      if (articleType === 'external') {
+        formData.append('external_url', externalUrl.trim());
+        formData.append('source_name', sourceName.trim());
+      }
       if (slug.trim()) formData.append('slug', slug.trim());
       if (category) formData.append('category', Number(category));
       if (excerpt.trim()) formData.append('excerpt', excerpt.trim());
-      if (videoEmbedUrl.trim()) formData.append('video_embed_url', videoEmbedUrl.trim());
+      if (articleType === 'internal' && videoEmbedUrl.trim()) {
+        formData.append('video_embed_url', videoEmbedUrl.trim());
+      }
       formData.append('cover_image', coverImage);
       submissionData = formData;
     } else {
       submissionData = {
+        article_type: articleType,
         title: title.trim(),
-        content,
+        content: articleType === 'external' ? '' : content,
         status: targetStatus,
       };
+      if (articleType === 'external') {
+        submissionData.external_url = externalUrl.trim();
+        submissionData.source_name = sourceName.trim();
+      }
       if (slug.trim()) submissionData.slug = slug.trim();
       if (category) submissionData.category = Number(category);
       if (excerpt.trim()) submissionData.excerpt = excerpt.trim();
-      if (videoEmbedUrl.trim()) submissionData.video_embed_url = videoEmbedUrl.trim();
+      if (articleType === 'internal' && videoEmbedUrl.trim()) {
+        submissionData.video_embed_url = videoEmbedUrl.trim();
+      }
     }
 
     const offlinePayload = {
+      article_type: articleType,
+      external_url: articleType === 'external' ? externalUrl.trim() : '',
+      source_name: articleType === 'external' ? sourceName.trim() : '',
       title: title.trim(),
       slug: slug.trim() || generateSlug(title),
       category: category ? Number(category) : null,
       excerpt: excerpt.trim(),
-      content,
-      video_embed_url: videoEmbedUrl.trim(),
+      content: articleType === 'external' ? '' : content,
+      video_embed_url: articleType === 'internal' ? videoEmbedUrl.trim() : '',
       status: targetStatus,
     };
 
@@ -335,6 +377,59 @@ const AdminArticleEditor = () => {
         </div>
       )}
 
+      {/* Article Type Selector */}
+      <div className="bg-white/80 backdrop-blur-md p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl border border-primary/10 shadow-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={() => setArticleType('internal')}
+            className={`flex items-center gap-3 p-3.5 rounded-2xl border text-right transition-all cursor-pointer ${
+              articleType === 'internal'
+                ? 'bg-primary/10 border-primary text-primary shadow-xs'
+                : 'bg-white border-slate-200 text-slate-600 hover:border-primary/40'
+            }`}
+          >
+            <div
+              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                articleType === 'internal' ? 'bg-primary text-white' : 'bg-slate-100 text-slate-500'
+              }`}
+            >
+              <FileText className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-xs sm:text-sm font-bold">محتوای آموزشی داخلی</div>
+              <div className="text-[11px] opacity-75 font-medium">
+                نگارش متن کامل و نمایش در صفحه اختصاصی سایت
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setArticleType('external')}
+            className={`flex items-center gap-3 p-3.5 rounded-2xl border text-right transition-all cursor-pointer ${
+              articleType === 'external'
+                ? 'bg-primary/10 border-primary text-primary shadow-xs'
+                : 'bg-white border-slate-200 text-slate-600 hover:border-primary/40'
+            }`}
+          >
+            <div
+              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                articleType === 'external' ? 'bg-primary text-white' : 'bg-slate-100 text-slate-500'
+              }`}
+            >
+              <ExternalLink className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-xs sm:text-sm font-bold">مقاله خارجی (لینک معتبر)</div>
+              <div className="text-[11px] opacity-75 font-medium">
+                بنر و اطلاعات مقاله با انتقال کاربر به سایت اصلی
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+
       {/* Form Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 sm:gap-6">
         {/* Main Content Area (2 Cols) */}
@@ -369,27 +464,36 @@ const AdminArticleEditor = () => {
             />
           </div>
 
-          {/* Rich Editor & File Importer */}
-          <div className="bg-white p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl border border-primary/10 shadow-xs space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <label className="block text-xs font-bold text-slate-700">
-                متن کامل مقاله <span className="text-rose-500">*</span>
-              </label>
+          {articleType === 'external' ? (
+            <ExternalArticleFields
+              externalUrl={externalUrl}
+              onExternalUrlChange={setExternalUrl}
+              sourceName={sourceName}
+              onSourceNameChange={setSourceName}
+            />
+          ) : (
+            /* Rich Editor & File Importer */
+            <div className="bg-white p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl border border-primary/10 shadow-xs space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <label className="block text-xs font-bold text-slate-700">
+                  متن کامل مقاله <span className="text-rose-500">*</span>
+                </label>
 
-              {/* File Importer Button */}
-              <FileTextImporter
-                onImport={(importedHtml) => {
-                  setContent((prev) => (prev ? `${prev}<br/>${importedHtml}` : importedHtml));
-                }}
+                {/* File Importer Button */}
+                <FileTextImporter
+                  onImport={(importedHtml) => {
+                    setContent((prev) => (prev ? `${prev}<br/>${importedHtml}` : importedHtml));
+                  }}
+                />
+              </div>
+
+              <SimpleRichEditor
+                value={content}
+                onChange={setContent}
+                onUploadImage={adminArticleService.uploadImage}
               />
             </div>
-
-            <SimpleRichEditor
-              value={content}
-              onChange={setContent}
-              onUploadImage={adminArticleService.uploadImage}
-            />
-          </div>
+          )}
         </div>
 
         {/* Sidebar Settings (1 Col) */}
@@ -458,34 +562,42 @@ const AdminArticleEditor = () => {
           {/* Cover Image */}
           <div className="bg-white p-5 rounded-3xl border border-primary/10 shadow-xs space-y-3">
             <h3 className="text-xs font-bold text-slate-700 border-b border-slate-100 pb-2">
-              تصویر شاخص مقاله
+              {articleType === 'external' ? (
+                <>
+                  تصویر بنر مقاله <span className="text-rose-500">*</span>
+                </>
+              ) : (
+                'تصویر شاخص مقاله'
+              )}
             </h3>
             <CoverImageUploader value={coverImage} onChange={setCoverImage} />
           </div>
 
-          {/* Video Embed */}
-          <div className="bg-white p-5 rounded-3xl border border-primary/10 shadow-xs space-y-3">
-            <h3 className="text-xs font-bold text-slate-700 flex items-center gap-1.5 border-b border-slate-100 pb-2">
-              <Video className="w-4 h-4 text-primary" />
-              لینک یا کد امبد ویدیو (اختیاری)
-            </h3>
-            <p className="text-[11px] text-slate-400 font-medium">
-              در صورت تمایل به نمایش ویدیوی آموزشی در ابتدای مقاله، لینک یا آی‌فریم آپارات/یوتیوب را درج فرمایید.
-            </p>
-            <input
-              type="text"
-              dir="ltr"
-              placeholder="https://www.aparat.com/v/... یا کد آی‌فریم"
-              value={videoEmbedUrl}
-              onChange={(e) => setVideoEmbedUrl(e.target.value)}
-              className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-primary text-slate-700 font-mono"
-            />
-            {videoEmbedUrl.trim() && (
-              <div className="mt-2">
-                <ArticleMediaEmbed videoUrl={videoEmbedUrl} title={title || 'پیش‌نمایش ویدیو'} />
-              </div>
-            )}
-          </div>
+          {/* Video Embed (only for internal content) */}
+          {articleType === 'internal' && (
+            <div className="bg-white p-5 rounded-3xl border border-primary/10 shadow-xs space-y-3">
+              <h3 className="text-xs font-bold text-slate-700 flex items-center gap-1.5 border-b border-slate-100 pb-2">
+                <Video className="w-4 h-4 text-primary" />
+                لینک یا کد امبد ویدیو (اختیاری)
+              </h3>
+              <p className="text-[11px] text-slate-400 font-medium">
+                در صورت تمایل به نمایش ویدیوی آموزشی در ابتدای مقاله، لینک یا آی‌فریم آپارات/یوتیوب را درج فرمایید.
+              </p>
+              <input
+                type="text"
+                dir="ltr"
+                placeholder="https://www.aparat.com/v/... یا کد آی‌فریم"
+                value={videoEmbedUrl}
+                onChange={(e) => setVideoEmbedUrl(e.target.value)}
+                className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-primary text-slate-700 font-mono"
+              />
+              {videoEmbedUrl.trim() && (
+                <div className="mt-2">
+                  <ArticleMediaEmbed videoUrl={videoEmbedUrl} title={title || 'پیش‌نمایش ویدیو'} />
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

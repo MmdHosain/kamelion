@@ -12,6 +12,8 @@
   - صفحه آرشیو و لیست مقالات: [`src/pages/ResourcesPage.jsx`](file:///e:/GitHub%20Repo/kamelion/front-end/src/pages/ResourcesPage.jsx)
   - صفحه نمایش تکی مقاله: `src/pages/ArticleDetailPage.jsx`
   - کارت‌های گرید مقالات: `src/components/articles/ArticleCard.jsx`
+  - بنر مقالات علمی خارجی: `src/components/articles/ExternalArticleBannerCard.jsx`
+  - مدال تایید انتقال به سایت منبع: `src/components/articles/ExternalRedirectModal.jsx`
   - بلوک امبد ویدیو و رسانه: `src/components/articles/ArticleMediaEmbed.jsx`
   - سایدبار فهرست عناوین و رزرو نوبت: `src/components/articles/ArticleSidebar.jsx`
 - **سرویس‌های ارتباط با سرور:**
@@ -30,7 +32,11 @@
 ### ۳. الزامات عملکردی فرانت‌اند (Functional Requirements)
 
 #### ۳.۱. صفحه لیست و آرشیو مقالات (`ResourcesPage.jsx`)
-1. **فیلتر دسته‌بندی و جستجو:**
+1. **تفکیک به دو تب مجزا:**
+   - **تب «محتواهای آموزشی» (`internal`):** نمایش مطالب آموزشی تالیفی داخل سایت در گرید ۲ ستونه (`ArticleCard.jsx`).
+   - **تب «مقالات علمی» (`external`):** نمایش مقالات منتشرشده در سایت‌های معتبر خارجی در گرید ۳ ستونه دسکتاپ (`ExternalArticleBannerCard.jsx`) شامل تصویر بنر، عنوان، نام سایت/منبع، تاریخ انتشار و دسته‌بندی.
+   - کلیک روی بنر مقاله خارجی ابتدا مدال تایید (`ExternalRedirectModal.jsx`) را با نمایش آدرس مقصد باز کرده و پس از تایید («بله، ادامه می‌دهم»)، کاربر را در تب جدید به سایت اصلی منتقل می‌کند.
+2. **فیلتر دسته‌بندی و جستجو:**
    - تب‌های فیلتر بر اساس دسته‌بندی موضوعی (مانند: «همه»، «پیشگیری و غربالگری»، «بیماری‌های پستان»، «جراحی‌های زیبایی»، «مراقبت‌های بعد از عمل») با چیدمان تطبیق‌پذیر چندخطی (`flex-wrap`) در موبایل جهت پیشگیری از سرریز و خروج دکمه‌ها از کادر صفحه.
    - فیلتر جستجوی متنی زنده روی عنوان مقاله (با تاخیر ۳۰۰ میلی‌ثانیه‌ای دی‌بانس).
 2. **کارت‌های گرید مقالات (`ArticleCard.jsx`):**

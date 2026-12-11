@@ -528,3 +528,103 @@ class ReadingTimeTests(ArticleTestBase):
         short = services.estimate_reading_time("<p>" + "a " * 100 + "</p>")
         long = services.estimate_reading_time("<p>" + "a " * 1000 + "</p>")
         self.assertGreater(long, short)
+
+
+# ── §9: External hyperlinked articles ─────────────────────
+class ExternalArticleTests(ArticleTestBase):
+    def test_create_external_article_without_content_succeeds(self):
+        self.admin_client()
+        resp = self.client.post(
+            "/api/admin/articles/",
+            {
+                "article_type": "external",
+                "title": "مقاله PubMed",
+                "external_url": "https://pubmed.ncbi.nlm.nih.gov/123456/",
+                "source_name": "PubMed",
+                "cover_image": make_image(),
+                "status": "published",
+            },
+            format="multipart",
+        )
+        self.assertEqual(resp.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(resp.data["article_type"], "external")
+        self.assertEqual(resp.data["source_name"], "PubMed")
+        self.assertEqual(resp.data["content"], "")
+
+    def test_external_article_requires_url_and_cover_image(self):
+        self.admin_client()
+        resp_no_url = self.client.post(
+            "/api/admin/articles/",
+            {
+                "article_type": "external",
+                "title": "بدون لینک",
+                "cover_image": make_image(),
+            },
+            format="multipart",
+        )
+        self.assertEqual(resp_no_url.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("external_url", resp_no_url.data)
+
+        resp_no_cover = self.client.post(
+            "/api/admin/articles/",
+            {
+                "article_type": "external",
+                "title": "بدون بنر",
+                "external_url": "https://example.com/paper",
+            },
+            format="json",
+        )
+        self.assertEqual(resp_no_cover.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("cover_image", resp_no_cover.data)
+
+    def test_external_article_rejects_non_http_url(self):
+        self.admin_client()
+        resp = self.client.post(
+            "/api/admin/articles/",
+            {
+                "article_type": "external",
+                "title": "لینک نامعتبر",
+                "external_url": "javascript:alert(1)",
+                "cover_image": make_image(),
+            },
+            format="multipart",
+        )
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_public_list_filters_by_article_type(self):
+        ext = Article.objects.create(
+            title="مقاله خارجی",
+            slug="external-paper-1",
+            article_type=Article.EXTERNAL,
+            external_url="https://example.com/paper",
+            source_name="ScienceDirect",
+            status=Article.PUBLISHED,
+            author=self.admin,
+        )
+        self.clear_auth()
+        resp_ext = self.client.get("/api/articles/?article_type=external")
+        self.assertEqual(resp_ext.status_code, status.HTTP_200_OK)
+        ids_ext = [item["id"] for item in resp_ext.data["results"]]
+        self.assertEqual(ids_ext, [ext.id])
+
+        resp_int = self.client.get("/api/articles/?article_type=internal")
+        self.assertEqual(resp_int.status_code, status.HTTP_200_OK)
+        ids_int = [item["id"] for item in resp_int.data["results"]]
+        self.assertIn(self.published.id, ids_int)
+        self.assertNotIn(ext.id, ids_int)
+
+    def test_external_article_excluded_from_sitemap_and_bot_preview(self):
+        from .seo_content import preview_context
+        from .sitemaps import ArticleSitemap
+
+        ext = Article.objects.create(
+            title="مقاله سئو",
+            slug="external-seo-skip",
+            article_type=Article.EXTERNAL,
+            external_url="https://example.com/seo",
+            status=Article.PUBLISHED,
+            author=self.admin,
+        )
+        sitemap_ids = list(ArticleSitemap().items().values_list("id", flat=True))
+        self.assertNotIn(ext.id, sitemap_ids)
+        self.assertIsNone(preview_context(f"/resources/{ext.slug}"))
