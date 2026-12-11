@@ -30,8 +30,14 @@ class ArticleListView(PublicMixin, ListAPIView):
         qs = super().get_queryset()
         category = self.request.query_params.get("category")
         search = self.request.query_params.get("search")
+        article_type = (
+            self.request.query_params.get("article_type")
+            or self.request.query_params.get("type")
+        )
         if category:
             qs = qs.filter(category__slug=category)
+        if article_type in (Article.INTERNAL, Article.EXTERNAL):
+            qs = qs.filter(article_type=article_type)
         if search:
             qs = qs.filter(Q(title__icontains=search) | Q(excerpt__icontains=search))
         return qs
