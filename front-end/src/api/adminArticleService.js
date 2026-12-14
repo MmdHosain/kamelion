@@ -154,6 +154,9 @@ export const adminArticleService = {
       );
       return response.data;
     } catch (err) {
+      if (err.response) {
+        throw err;
+      }
       console.warn('Backend /admin/articles/ offline, saving new article locally:', err?.message);
       const isFormData = typeof FormData !== 'undefined' && articleData instanceof FormData;
       const dataObj = isFormData ? Object.fromEntries(articleData.entries()) : articleData;
@@ -185,6 +188,9 @@ export const adminArticleService = {
       );
       return response.data;
     } catch (err) {
+      if (err.response) {
+        throw err;
+      }
       console.warn(`Backend /admin/articles/${id}/ offline, updating locally:`, err?.message);
       const isFormData = typeof FormData !== 'undefined' && articleData instanceof FormData;
       const dataObj = isFormData ? Object.fromEntries(articleData.entries()) : articleData;
@@ -256,6 +262,9 @@ export const adminArticleService = {
       });
       return response.data; // { url: '...' }
     } catch (err) {
+      if (err.response) {
+        throw err;
+      }
       console.warn('Backend image upload offline, creating local object URL:', err?.message);
       // Create local object URL for preview during development/offline
       return {

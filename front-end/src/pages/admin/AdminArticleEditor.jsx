@@ -255,16 +255,30 @@ const AdminArticleEditor = () => {
     } catch (err) {
       console.error('Failed to save article to backend:', err);
 
+      const status = err.response?.status;
       const serverErrors = err.response?.data;
+
+      if (status === 413) {
+        setFeedback({
+          type: 'error',
+          text: 'حجم تصویر یا داده‌های ارسالی بیش از حد مجاز سرور است. لطفاً تصویر کم‌حجم‌تری انتخاب کنید.',
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
       if (serverErrors && typeof serverErrors === 'object') {
         const firstKey = Object.keys(serverErrors)[0];
         const val = serverErrors[firstKey];
         let errorMsg = typeof val === 'string' ? val : Array.isArray(val) ? val[0] : JSON.stringify(val);
-        if (serverErrors.detail) errorMsg = serverErrors.detail;
+        if (serverErrors.detail) {
+          errorMsg = serverErrors.detail;
+        }
         setFeedback({
           type: 'error',
-          text: `خطا در اطلاعات ارسالی (${firstKey}): ${errorMsg}`,
+          text: serverErrors.detail ? errorMsg : `خطا در اطلاعات ارسالی (${firstKey}): ${errorMsg}`,
         });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
 
@@ -281,6 +295,7 @@ const AdminArticleEditor = () => {
           type: 'error',
           text: 'خطا در ثبت مقاله بر روی سرور. لطفاً مجدداً بررسی و تلاش نمایید.',
         });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     } finally {
       setSubmitting(false);
