@@ -440,11 +440,20 @@ class ImageUploadTests(ArticleTestBase):
             services.optimize_image(bad)
 
     def test_oversized_file_rejected(self):
+        self.assertEqual(services.MAX_UPLOAD_BYTES, 10 * 1024 * 1024)
         big = SimpleUploadedFile(
             "big.png", b"0" * (services.MAX_UPLOAD_BYTES + 1), content_type="image/png"
         )
         with self.assertRaises(services.ImageValidationError):
             services.optimize_image(big)
+
+    def test_medium_large_image_5mb_to_10mb_compressed_to_webp_under_5mb(self):
+        # Create a valid PNG and simulate a 6 MB upload (between 5 MB and 10 MB)
+        upload = make_image("PNG", size=(2400, 1600))
+        upload.size = 6 * 1024 * 1024
+        content, name = services.optimize_image(upload)
+        self.assertTrue(name.endswith(".webp"))
+        self.assertLessEqual(content.size, services.STANDARD_TARGET_BYTES)
 
     def test_huge_dimensions_rejected(self):
         # 1x1 px file claiming to be huge is not possible; use a real large canvas.
