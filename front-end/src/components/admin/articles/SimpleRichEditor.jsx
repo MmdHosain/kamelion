@@ -15,7 +15,13 @@ import {
   RotateCw,
   Eye,
   Code,
+  AlertCircle,
+  Sparkles,
 } from 'lucide-react';
+import { evaluateImageUpload } from '../../../utils/imageUploadPolicy';
+import ImageCompressionModal from './ImageCompressionModal';
+
+const MAX_INLINE_IMAGES = 15;
 
 const SimpleRichEditor = ({
   value = '',
@@ -29,6 +35,8 @@ const SimpleRichEditor = ({
   const [linkModalOpen, setLinkModalOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState('');
   const [wordCount, setWordCount] = useState(0);
+  const [imageNotice, setImageNotice] = useState(null);
+  const [pendingInlineFile, setPendingInlineFile] = useState(null);
 
   const updateWordCount = (text) => {
     if (!text) {
@@ -102,23 +110,76 @@ const SimpleRichEditor = ({
     setLinkModalOpen(false);
   };
 
-  const handleInsertImage = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const insertImageTag = (url, altText = '') => {
+    if (!altText) {
+      executeCommand('insertImage', url);
+      return;
+    }
+    const safeUrl = url.replace(/"/g, '&quot;');
+    const safeAlt = altText
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    executeCommand(
+      'insertHTML',
+      `<img src="${safeUrl}" alt="${safeAlt}" loading="lazy" />`
+    );
+  };
 
+  const uploadAndInsertInlineImage = async (file, altText = '') => {
     if (onUploadImage) {
       try {
         const res = await onUploadImage(file);
         if (res?.url) {
-          executeCommand('insertImage', res.url);
+          insertImageTag(res.url, altText);
         }
       } catch (err) {
         console.error('Failed to upload image:', err);
+        const detail =
+          err.response?.data?.detail ||
+          (err.response?.status === 413
+            ? 'حجم تصویر بیش از حد مجاز سرور است.'
+            : 'خطا در آپلود تصویر روی سرور.');
+        setImageNotice({ type: 'error', text: detail });
       }
     } else {
       const localUrl = URL.createObjectURL(file);
-      executeCommand('insertImage', localUrl);
+      insertImageTag(localUrl, altText);
     }
+  };
+
+  const handleInsertImage = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const currentImagesCount = editorRef.current
+      ? editorRef.current.querySelectorAll('img').length
+      : (htmlContent.match(/<img\b/gi) || []).length;
+
+    if (currentImagesCount >= MAX_INLINE_IMAGES) {
+      setImageNotice({
+        type: 'error',
+        text: `حداکثر ${MAX_INLINE_IMAGES} تصویر در متن هر مقاله مجاز است تا سرعت بارگذاری صفحه برای کاربران موبایل حفظ شود.`,
+      });
+      return;
+    }
+
+    const evaluation = evaluateImageUpload(file);
+    if (!evaluation.valid) {
+      setImageNotice({ type: 'error', text: evaluation.error });
+      return;
+    }
+
+    if (evaluation.tier === 'compressible') {
+      setImageNotice(null);
+      setPendingInlineFile(file);
+      return;
+    }
+
+    setImageNotice(null);
+    await uploadAndInsertInlineImage(file);
   };
 
   // Toggle between visual mode and raw HTML mode without losing content
@@ -292,6 +353,33 @@ const SimpleRichEditor = ({
         </div>
       </div>
 
+      {/* Inline Image Notice */}
+      {imageNotice && (
+        <div
+          className={`px-4 py-2 text-xs flex items-center justify-between gap-2 border-b ${
+            imageNotice.type === 'error'
+              ? 'bg-rose-50 text-rose-700 border-rose-200'
+              : 'bg-amber-50 text-amber-700 border-amber-200'
+          }`}
+        >
+          <div className="flex items-center gap-1.5 font-medium">
+            {imageNotice.type === 'error' ? (
+              <AlertCircle className="w-4 h-4 shrink-0" />
+            ) : (
+              <Sparkles className="w-4 h-4 shrink-0" />
+            )}
+            <span>{imageNotice.text}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setImageNotice(null)}
+            className="text-[11px] font-bold opacity-70 hover:opacity-100 cursor-pointer"
+          >
+            بستن
+          </button>
+        </div>
+      )}
+
       {/* Editor Body - Both remain in DOM to prevent unmount content loss */}
       <div className="relative min-h-[320px]">
         {/* Raw HTML Textarea */}
@@ -335,6 +423,26 @@ const SimpleRichEditor = ({
           </span>
         </div>
       </div>
+
+      {/* Compression Modal for Inline Images */}
+      <ImageCompressionModal
+        isOpen={Boolean(pendingInlineFile)}
+        file={pendingInlineFile}
+        showAltInput={true}
+        onConfirmCompressed={async (compressedFile, altText) => {
+          setPendingInlineFile(null);
+          await uploadAndInsertInlineImage(compressedFile, altText);
+        }}
+        onSendOriginal={async (originalFile, altText) => {
+          const evalInfo = evaluateImageUpload(originalFile).info;
+          setPendingInlineFile(null);
+          if (evalInfo) setImageNotice({ type: 'info', text: evalInfo });
+          await uploadAndInsertInlineImage(originalFile, altText);
+        }}
+        onDelete={() => {
+          setPendingInlineFile(null);
+        }}
+      />
 
       {/* Link Dialog */}
       {linkModalOpen && (

@@ -1,17 +1,25 @@
 // src/components/admin/articles/CoverImageUploader.jsx
 import React, { useState, useRef, useEffect } from 'react';
-import { UploadCloud, Image as ImageIcon, X, AlertCircle, Crop, Sparkles, CheckCircle2 } from 'lucide-react';
+import { UploadCloud, Image as ImageIcon, X, AlertCircle, Crop, Sparkles, CheckCircle2, Sliders } from 'lucide-react';
 import { formatMediaUrl } from '../../../utils/mediaUtils';
+import {
+  evaluateImageUpload,
+  MAX_IMAGE_SIZE_MB,
+  STANDARD_IMAGE_SIZE_MB,
+} from '../../../utils/imageUploadPolicy';
 import ImageCropModal from './ImageCropModal';
+import ImageCompressionModal from './ImageCompressionModal';
 
-const MAX_SIZE_MB = 5;
-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MIN_RECOMMENDED_WIDTH = 600;
 
 const CoverImageUploader = ({ value = null, onChange }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [infoMessage, setInfoMessage] = useState('');
+  const [lowResWarning, setLowResWarning] = useState('');
   const [previewUrl, setPreviewUrl] = useState('');
   const [cropModalOpen, setCropModalOpen] = useState(false);
+  const [pendingCompressFile, setPendingCompressFile] = useState(null);
   const [aspectRatio, setAspectRatio] = useState(null);
   const fileInputRef = useRef(null);
 
@@ -33,19 +41,32 @@ const CoverImageUploader = ({ value = null, onChange }) => {
     const { naturalWidth, naturalHeight } = e.target;
     if (naturalWidth && naturalHeight) {
       setAspectRatio(naturalWidth / naturalHeight);
+      if (naturalWidth < MIN_RECOMMENDED_WIDTH) {
+        setLowResWarning(
+          `عرض تصویر (${naturalWidth} پیکسل) کمتر از حد پیشنهادی (${MIN_RECOMMENDED_WIDTH} پیکسل) است و ممکن است در اشتراک‌گذاری کمی تار دیده شود.`
+        );
+      } else {
+        setLowResWarning('');
+      }
     }
   };
 
   const processFile = (file) => {
     setErrorMessage('');
+    setInfoMessage('');
+    setLowResWarning('');
 
-    if (!ALLOWED_TYPES.includes(file.type)) {
-      setErrorMessage('فرمت فایل مجاز نیست. لطفاً فرمت‌های JPG, PNG یا WebP انتخاب کنید.');
+    const evaluation = evaluateImageUpload(file);
+    if (!evaluation.valid) {
+      setErrorMessage(evaluation.error);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
       return;
     }
 
-    if (file.size > MAX_SIZE_MB * 1024 * 1024) {
-      setErrorMessage(`حجم تصویر نباید بیشتر از ${MAX_SIZE_MB} مگابایت باشد.`);
+    if (evaluation.tier === 'compressible') {
+      setPendingCompressFile(file);
       return;
     }
 
@@ -70,6 +91,10 @@ const CoverImageUploader = ({ value = null, onChange }) => {
 
   const handleRemove = (e) => {
     e.stopPropagation();
+    setErrorMessage('');
+    setInfoMessage('');
+    setLowResWarning('');
+    setPendingCompressFile(null);
     onChange(null);
     setAspectRatio(null);
     if (fileInputRef.current) {
@@ -113,6 +138,17 @@ const CoverImageUploader = ({ value = null, onChange }) => {
                 <Crop className="w-3.5 h-3.5" />
                 تنظیم کادر (۱۶:۹)
               </button>
+              {value instanceof File && (
+                <button
+                  type="button"
+                  onClick={() => setPendingCompressFile(value)}
+                  className="px-3 py-1.5 bg-amber-500 text-white text-xs font-bold rounded-xl shadow-md hover:bg-amber-600 flex items-center gap-1.5 transition-colors cursor-pointer"
+                  title="تنظیم و کاهش حجم تصویر"
+                >
+                  <Sliders className="w-3.5 h-3.5" />
+                  کاهش حجم
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
@@ -182,7 +218,7 @@ const CoverImageUploader = ({ value = null, onChange }) => {
             تصویر شاخص را بکشید و رها کنید یا کلیک نمایید
           </p>
           <p className="text-xs text-slate-400 font-medium">
-            فرمت‌های مجاز: JPG, PNG, WebP (حداکثر ۵ مگابایت — نسبت بهینه: ۱۶:۹ افقی)
+            فرمت‌های مجاز: JPG, PNG, WebP (استاندارد تا {STANDARD_IMAGE_SIZE_MB} مگابایت — حداکثر {MAX_IMAGE_SIZE_MB} مگابایت با تبدیل خودکار WebP)
           </p>
         </div>
       )}
@@ -209,6 +245,44 @@ const CoverImageUploader = ({ value = null, onChange }) => {
             onChange(croppedFile);
           }}
         />
+      )}
+
+      {/* Compression Modal */}
+      <ImageCompressionModal
+        isOpen={Boolean(pendingCompressFile)}
+        file={pendingCompressFile}
+        showAltInput={false}
+        onConfirmCompressed={(compressedFile) => {
+          setPendingCompressFile(null);
+          setInfoMessage('');
+          onChange(compressedFile);
+        }}
+        onSendOriginal={(originalFile) => {
+          const evalInfo = evaluateImageUpload(originalFile).info;
+          setPendingCompressFile(null);
+          if (evalInfo) setInfoMessage(evalInfo);
+          onChange(originalFile);
+        }}
+        onDelete={() => {
+          setPendingCompressFile(null);
+          if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+          }
+        }}
+      />
+
+      {lowResWarning && !errorMessage && (
+        <div className="flex items-center gap-1.5 text-xs text-amber-700 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl mt-1">
+          <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
+          <span>{lowResWarning}</span>
+        </div>
+      )}
+
+      {infoMessage && !errorMessage && (
+        <div className="flex items-center gap-1.5 text-xs text-amber-700 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl mt-1">
+          <Sparkles className="w-4 h-4 shrink-0 text-amber-600" />
+          <span>{infoMessage}</span>
+        </div>
       )}
 
       {errorMessage && (
