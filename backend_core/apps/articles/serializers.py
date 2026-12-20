@@ -1,3 +1,5 @@
+from urllib.parse import urlparse
+
 from django.core.files.base import ContentFile
 from rest_framework import serializers
 
@@ -29,6 +31,9 @@ class ArticleListSerializer(serializers.ModelSerializer):
             "id",
             "title",
             "slug",
+            "article_type",
+            "external_url",
+            "source_name",
             "excerpt",
             "cover_image",
             "category",
@@ -50,6 +55,9 @@ class ArticleDetailSerializer(ArticleListSerializer):
             "id",
             "title",
             "slug",
+            "article_type",
+            "external_url",
+            "source_name",
             "excerpt",
             "content",
             "cover_image",
@@ -71,6 +79,7 @@ class ArticleDetailSerializer(ArticleListSerializer):
 
 class ArticleAdminWriteSerializer(serializers.ModelSerializer):
     slug = serializers.SlugField(max_length=280, allow_unicode=True, required=False)
+    content = serializers.CharField(required=False, allow_blank=True, default="")
     reading_time_minutes = serializers.IntegerField(read_only=True)
 
     class Meta:
@@ -79,6 +88,9 @@ class ArticleAdminWriteSerializer(serializers.ModelSerializer):
             "id",
             "title",
             "slug",
+            "article_type",
+            "external_url",
+            "source_name",
             "excerpt",
             "content",
             "cover_image",
@@ -96,7 +108,53 @@ class ArticleAdminWriteSerializer(serializers.ModelSerializer):
         return value
 
     def validate_content(self, value):
+        if not value:
+            return ""
         return services.sanitize_html(value)
+
+    def validate_external_url(self, value):
+        value = (value or "").strip()
+        if not value:
+            return ""
+        parsed = urlparse(value)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            raise serializers.ValidationError(
+                "آدرس لینک باید با http:// یا https:// شروع شود."
+            )
+        return value
+
+    def validate(self, attrs):
+        article_type = attrs.get(
+            "article_type",
+            getattr(self.instance, "article_type", Article.INTERNAL),
+        )
+        if article_type == Article.EXTERNAL:
+            external_url = attrs.get(
+                "external_url",
+                getattr(self.instance, "external_url", ""),
+            )
+            if not (external_url or "").strip():
+                raise serializers.ValidationError(
+                    {"external_url": "وارد کردن لینک مقاله خارجی الزامی است."}
+                )
+            cover_image = attrs.get(
+                "cover_image",
+                getattr(self.instance, "cover_image", None),
+            )
+            if not cover_image:
+                raise serializers.ValidationError(
+                    {"cover_image": "آپلود تصویر بنر برای مقاله خارجی الزامی است."}
+                )
+        else:
+            content = attrs.get(
+                "content",
+                getattr(self.instance, "content", ""),
+            )
+            if not (content or "").strip():
+                raise serializers.ValidationError(
+                    {"content": "محتوای مقاله نمی‌تواند خالی باشد."}
+                )
+        return attrs
 
     def validate_video_embed_url(self, value):
         url = services.normalize_video_url(value)
@@ -114,7 +172,13 @@ class ArticleAdminWriteSerializer(serializers.ModelSerializer):
         return ContentFile(content.read(), name=name)
 
     def _fill_derived(self, validated):
-        if "content" in validated:
+        article_type = validated.get(
+            "article_type",
+            getattr(self.instance, "article_type", Article.INTERNAL),
+        )
+        if article_type == Article.EXTERNAL:
+            validated["reading_time_minutes"] = 1
+        elif "content" in validated:
             validated["reading_time_minutes"] = services.estimate_reading_time(
                 validated["content"]
             )

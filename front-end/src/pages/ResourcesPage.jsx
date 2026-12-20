@@ -1,16 +1,20 @@
 // src/pages/ResourcesPage.jsx
 import React, { useState, useEffect } from 'react';
-import { Search, Heart, Loader2, FileQuestion } from 'lucide-react';
+import { Search, Heart, Loader2, FileQuestion, BookOpen, ExternalLink } from 'lucide-react';
 import articleService from '../api/articleService';
 import ArticleCard from '../components/articles/ArticleCard';
+import ExternalArticleBannerCard from '../components/articles/ExternalArticleBannerCard';
+import ExternalRedirectModal from '../components/articles/ExternalRedirectModal';
 import SEO from '../components/seo/SEO';
 
 const ResourcesPage = () => {
   const [articles, setArticles] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [activeTab, setActiveTab] = useState('internal'); // internal (محتواها) | external (مقاله‌ها)
   const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
+  const [pendingExternalArticle, setPendingExternalArticle] = useState(null);
 
   // Load categories
   useEffect(() => {
@@ -34,6 +38,7 @@ const ResourcesPage = () => {
         const data = await articleService.getArticles({
           category: activeCategory,
           search: searchQuery,
+          articleType: activeTab,
         });
         if (!isCancelled) {
           setArticles(data?.results || []);
@@ -49,7 +54,14 @@ const ResourcesPage = () => {
       isCancelled = true;
       clearTimeout(timer);
     };
-  }, [activeCategory, searchQuery]);
+  }, [activeTab, activeCategory, searchQuery]);
+
+  const handleConfirmRedirect = (url) => {
+    if (url) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+    setPendingExternalArticle(null);
+  };
 
   return (
     <main className="flex-grow flex flex-col items-center w-full pt-28 md:pt-32 pb-20">
@@ -70,6 +82,36 @@ const ResourcesPage = () => {
           <p className="text-textDark/75 max-w-xl mx-auto font-medium text-sm md:text-base leading-relaxed">
             مجموعه مقالات علمی و معتبر تدوین‌شده توسط دکتر نگار معشوری جهت ارتقای سطح آگاهی، پیشگیری و درمان به موقع.
           </p>
+        </div>
+
+        {/* Section Tabs: محتواها vs مقاله‌ها */}
+        <div className="flex items-center justify-center mb-8">
+          <div className="inline-flex items-center gap-1.5 bg-white/70 backdrop-blur-md p-1.5 rounded-2xl border border-primary/15 shadow-xs">
+            <button
+              type="button"
+              onClick={() => setActiveTab('internal')}
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                activeTab === 'internal'
+                  ? 'bg-primary text-white shadow-md shadow-primary/20'
+                  : 'text-textDark/70 hover:text-primary hover:bg-white/80'
+              }`}
+            >
+              <BookOpen className="w-4 h-4" />
+              محتواهای آموزشی
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('external')}
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                activeTab === 'external'
+                  ? 'bg-primary text-white shadow-md shadow-primary/20'
+                  : 'text-textDark/70 hover:text-primary hover:bg-white/80'
+              }`}
+            >
+              <ExternalLink className="w-4 h-4" />
+              مقالات علمی
+            </button>
+          </div>
         </div>
 
         {/* Filters and Search Bar */}
@@ -127,10 +169,24 @@ const ResourcesPage = () => {
             <div className="w-14 h-14 rounded-3xl bg-primary/10 flex items-center justify-center text-primary mb-2">
               <FileQuestion className="w-7 h-7" />
             </div>
-            <h3 className="text-base font-bold text-textDark">مقاله‌ای با این مشخصات یافت نشد</h3>
+            <h3 className="text-base font-bold text-textDark">
+              {activeTab === 'external'
+                ? 'مقاله‌ای با این مشخصات یافت نشد'
+                : 'محتوای آموزشی با این مشخصات یافت نشد'}
+            </h3>
             <p className="text-xs text-textDark/60 font-medium max-w-sm leading-relaxed">
               لطفاً کلمات کلیدی دیگری را جستجو کنید یا دسته‌بندی دیگری را انتخاب فرمایید.
             </p>
+          </div>
+        ) : activeTab === 'external' ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-14">
+            {articles.map((article) => (
+              <ExternalArticleBannerCard
+                key={article.id}
+                article={article}
+                onSelect={setPendingExternalArticle}
+              />
+            ))}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-14">
@@ -155,6 +211,12 @@ const ResourcesPage = () => {
           </div>
         </div>
       </div>
+
+      <ExternalRedirectModal
+        article={pendingExternalArticle}
+        onClose={() => setPendingExternalArticle(null)}
+        onConfirm={handleConfirmRedirect}
+      />
     </main>
   );
 };

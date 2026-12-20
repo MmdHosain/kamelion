@@ -18,6 +18,7 @@ import {
   CheckCircle2,
   Bot,
   MessageSquare,
+  ExternalLink,
 } from 'lucide-react';
 import articleService from '../api/articleService';
 import ArticleSidebar from '../components/articles/ArticleSidebar';
@@ -131,6 +132,51 @@ const ArticleDetailPage = ({ onOpenAppointment, onOpenChat }) => {
             <ArrowRight className="w-4 h-4" />
             بازگشت به آرشیو مقالات
           </Link>
+        </div>
+      </main>
+    );
+  }
+
+  if (article.article_type === 'external' && article.external_url) {
+    return (
+      <main className="flex-grow flex items-center justify-center min-h-[60vh] pt-32 pb-20 px-4">
+        <SEO title={article.title} description={article.excerpt || article.title} noindex={true} />
+        <div className="bg-white/80 backdrop-blur-md p-8 md:p-10 rounded-3xl border border-primary/20 text-center max-w-lg w-full shadow-lg space-y-5">
+          <div className="w-16 h-16 rounded-3xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
+            <ExternalLink className="w-8 h-8" />
+          </div>
+          <h1 className="text-lg md:text-xl font-black text-textDark leading-snug">
+            {article.title}
+          </h1>
+          {article.source_name && (
+            <p className="text-xs font-bold text-primary">منبع: {article.source_name}</p>
+          )}
+          <p className="text-xs md:text-sm text-textDark/75 leading-relaxed font-medium">
+            با کلیک روی دکمه زیر به صفحه اصلی مقاله در آدرس زیر منتقل می‌شوید:
+          </p>
+          <div
+            dir="ltr"
+            className="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs font-mono text-slate-700 break-all"
+          >
+            {article.external_url}
+          </div>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => window.open(article.external_url, '_blank', 'noopener,noreferrer')}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-dark text-white px-6 py-2.5 rounded-2xl text-xs font-bold transition-all shadow-md shadow-primary/20 cursor-pointer"
+            >
+              بله، انتقال به سایت منبع
+              <ExternalLink className="w-4 h-4" />
+            </button>
+            <Link
+              to="/resources"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 px-6 py-2.5 rounded-2xl text-xs font-bold transition-all"
+            >
+              <ArrowRight className="w-4 h-4" />
+              بازگشت به آرشیو
+            </Link>
+          </div>
         </div>
       </main>
     );

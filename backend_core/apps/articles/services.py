@@ -99,7 +99,8 @@ def normalize_video_url(value: str) -> str:
 
 
 # ── Image upload optimization ─────────────────────────────
-MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+STANDARD_TARGET_BYTES = 5 * 1024 * 1024
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 MAX_PIXELS = 40_000_000
 MAX_WIDTH = 1600
 ALLOWED_EXT = {".jpg", ".jpeg", ".png", ".webp"}
@@ -110,6 +111,29 @@ class ImageValidationError(ValueError):
     pass
 
 
+def _encode_webp_within_target(image: Image.Image) -> bytes:
+    """Encode image to WebP, stepping down quality/dimensions if needed to stay <= STANDARD_TARGET_BYTES."""
+    for quality in (82, 74, 65, 55, 45):
+        buffer = io.BytesIO()
+        image.save(buffer, format="WEBP", quality=quality, method=4)
+        data = buffer.getvalue()
+        if len(data) <= STANDARD_TARGET_BYTES:
+            return data
+
+    # Fallback: scale down dimensions further if high-entropy image is still > 5 MB
+    resized = image
+    for _ in range(3):
+        new_w = max(600, int(resized.width * 0.8))
+        new_h = max(400, int(resized.height * 0.8))
+        resized = resized.resize((new_w, new_h), Image.Resampling.LANCZOS)
+        buffer = io.BytesIO()
+        resized.save(buffer, format="WEBP", quality=60, method=4)
+        data = buffer.getvalue()
+        if len(data) <= STANDARD_TARGET_BYTES:
+            return data
+    return data
+
+
 def optimize_image(uploaded_file):
     """Validates the upload and returns (ContentFile as WebP, new random file name)."""
     ext = os.path.splitext(uploaded_file.name)[1].lower()
@@ -118,7 +142,7 @@ def optimize_image(uploaded_file):
             "فرمت فایل نامعتبر است. فقط JPG, PNG و WebP مجاز است."
         )
     if uploaded_file.size > MAX_UPLOAD_BYTES:
-        raise ImageValidationError("حجم فایل بیشتر از ۵ مگابایت است.")
+        raise ImageValidationError("حجم فایل بیشتر از ۱۰ مگابایت است.")
     try:
         with Image.open(uploaded_file) as probe:
             if probe.format not in ALLOWED_FORMATS:
@@ -140,9 +164,8 @@ def optimize_image(uploaded_file):
         height = int(image.height * MAX_WIDTH / image.width)
         image = image.resize((MAX_WIDTH, height), Image.Resampling.LANCZOS)
 
-    buffer = io.BytesIO()
-    image.save(buffer, format="WEBP", quality=82, method=4)
-    return ContentFile(buffer.getvalue()), f"{uuid.uuid4().hex}.webp"
+    webp_bytes = _encode_webp_within_target(image)
+    return ContentFile(webp_bytes), f"{uuid.uuid4().hex}.webp"
 
 
 def save_inline_image(uploaded_file, folder="articles/inline"):

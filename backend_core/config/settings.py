@@ -158,6 +158,8 @@ if SITE_DOMAIN and SITE_DOMAIN not in CSRF_TRUSTED_ORIGINS:
 # ── Media (uploaded files, e.g. article images) ────────
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+FILE_UPLOAD_PERMISSIONS = 0o644
+FILE_UPLOAD_DIRECTORY_PERMISSIONS = 0o755
 
 # ── Logging ───────────────────────────────────────────
 # Django's own default logging config only sends request-error

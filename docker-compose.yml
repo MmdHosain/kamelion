@@ -65,6 +65,8 @@ services:
       - "8080:80"
     depends_on:
       - backend
+    volumes:
+      - media_data:/app/media:ro
 
 volumes:
   postgres_data:
