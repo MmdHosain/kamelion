@@ -16,6 +16,7 @@ import {
   FileText,
   AlertTriangle,
   Layers,
+  ExternalLink,
 } from 'lucide-react';
 import adminArticleService from '../../api/adminArticleService';
 import ArticleStatusBadge from '../../components/admin/articles/ArticleStatusBadge';
@@ -47,6 +48,7 @@ const AdminArticles = () => {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all'); // all | published | draft
+  const [typeFilter, setTypeFilter] = useState('all'); // all | internal | external
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
   const [actionLoadingId, setActionLoadingId] = useState(null);
   const [bannerNotice, setBannerNotice] = useState(null);
@@ -67,6 +69,7 @@ const AdminArticles = () => {
     try {
       const data = await adminArticleService.getArticles({
         status: statusFilter,
+        articleType: typeFilter,
         search: searchQuery,
       });
       setArticles(data || []);
@@ -79,7 +82,7 @@ const AdminArticles = () => {
 
   useEffect(() => {
     loadArticles();
-  }, [statusFilter]);
+  }, [statusFilter, typeFilter]);
 
   // Debounced search
   useEffect(() => {
@@ -202,39 +205,75 @@ const AdminArticles = () => {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-4 bg-white/60 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border border-primary/10">
-        {/* Status Tabs */}
-        <div className="flex items-center gap-1 bg-slate-100/80 p-1 rounded-xl w-full sm:w-auto overflow-x-auto no-scrollbar">
-          <button
-            onClick={() => setStatusFilter('all')}
-            className={`flex-1 sm:flex-none px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-center whitespace-nowrap ${
-              statusFilter === 'all'
-                ? 'bg-white text-primary shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            همه مقالات
-          </button>
-          <button
-            onClick={() => setStatusFilter('published')}
-            className={`flex-1 sm:flex-none px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-center whitespace-nowrap ${
-              statusFilter === 'published'
-                ? 'bg-white text-emerald-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            منتشرشده‌ها
-          </button>
-          <button
-            onClick={() => setStatusFilter('draft')}
-            className={`flex-1 sm:flex-none px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-center whitespace-nowrap ${
-              statusFilter === 'draft'
-                ? 'bg-white text-amber-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            پیش‌نویس‌ها
-          </button>
+      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 sm:gap-4 bg-white/60 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border border-primary/10">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          {/* Status Tabs */}
+          <div className="flex items-center gap-1 bg-slate-100/80 p-1 rounded-xl w-full sm:w-auto overflow-x-auto no-scrollbar">
+            <button
+              onClick={() => setStatusFilter('all')}
+              className={`flex-1 sm:flex-none px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-center whitespace-nowrap ${
+                statusFilter === 'all'
+                  ? 'bg-white text-primary shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              همه
+            </button>
+            <button
+              onClick={() => setStatusFilter('published')}
+              className={`flex-1 sm:flex-none px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-center whitespace-nowrap ${
+                statusFilter === 'published'
+                  ? 'bg-white text-emerald-700 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              منتشرشده‌ها
+            </button>
+            <button
+              onClick={() => setStatusFilter('draft')}
+              className={`flex-1 sm:flex-none px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-center whitespace-nowrap ${
+                statusFilter === 'draft'
+                  ? 'bg-white text-amber-700 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              پیش‌نویس‌ها
+            </button>
+          </div>
+
+          {/* Type Filter */}
+          <div className="flex items-center gap-1 bg-slate-100/80 p-1 rounded-xl w-full sm:w-auto overflow-x-auto no-scrollbar">
+            <button
+              onClick={() => setTypeFilter('all')}
+              className={`flex-1 sm:flex-none px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-center whitespace-nowrap ${
+                typeFilter === 'all'
+                  ? 'bg-white text-primary shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              همه انواع
+            </button>
+            <button
+              onClick={() => setTypeFilter('internal')}
+              className={`flex-1 sm:flex-none px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-center whitespace-nowrap ${
+                typeFilter === 'internal'
+                  ? 'bg-white text-primary shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              محتواها
+            </button>
+            <button
+              onClick={() => setTypeFilter('external')}
+              className={`flex-1 sm:flex-none px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-center whitespace-nowrap ${
+                typeFilter === 'external'
+                  ? 'bg-white text-primary shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              مقالات خارجی
+            </button>
+          </div>
         </div>
 
         {/* Live Search */}
@@ -306,11 +345,21 @@ const AdminArticles = () => {
 
                     {/* Title */}
                     <td className="py-2.5 px-3 sm:py-3 sm:px-5 max-w-xs">
-                      <div className="font-bold text-slate-800 group-hover:text-primary transition-colors line-clamp-1">
-                        {article.title}
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-bold text-slate-800 group-hover:text-primary transition-colors line-clamp-1">
+                          {article.title}
+                        </span>
+                        {article.article_type === 'external' && (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 px-1.5 py-0.5 rounded-md shrink-0">
+                            <ExternalLink className="w-2.5 h-2.5" />
+                            خارجی
+                          </span>
+                        )}
                       </div>
                       <div className="text-xs text-slate-400 line-clamp-1 mt-0.5">
-                        {article.excerpt || 'بدون خلاصه'}
+                        {article.article_type === 'external'
+                          ? article.source_name || article.external_url || 'لینک خارجی'
+                          : article.excerpt || 'بدون خلاصه'}
                       </div>
                     </td>
 

@@ -1,23 +1,34 @@
 import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 
 export const useScrollFade = () => {
+  const { pathname } = useLocation();
+
   useEffect(() => {
-    const observerOptions = {
-      root: null,
-      rootMargin: '0px',
-      threshold: 0.1,
+    const fadeObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            fadeObserver.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        root: null,
+        rootMargin: '0px 0px 40px 0px',
+        threshold: 0,
+      }
+    );
+
+    const observeSections = () => {
+      const elements = document.querySelectorAll('.fade-section:not(.is-visible)');
+      elements.forEach((el) => fadeObserver.observe(el));
     };
 
-    const fadeObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-        }
-      });
-    }, observerOptions);
-
-    const elements = document.querySelectorAll('.fade-section');
-    elements.forEach((el) => fadeObserver.observe(el));
+    observeSections();
+    // Re-scan once shortly after route change so React.lazy pages are also observed
+    const lazyTimer = setTimeout(observeSections, 180);
 
     const progressBar = document.getElementById('progress');
     const handleScroll = () => {
@@ -32,9 +43,9 @@ export const useScrollFade = () => {
     handleScroll();
 
     return () => {
-      elements.forEach((el) => fadeObserver.unobserve(el));
+      clearTimeout(lazyTimer);
       fadeObserver.disconnect();
       window.removeEventListener('scroll', handleScroll);
     };
-  });
+  }, [pathname]);
 };

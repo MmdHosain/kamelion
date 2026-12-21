@@ -15,6 +15,8 @@ class ArticleAdmin(admin.ModelAdmin):
     list_display = (
         "id",
         "title",
+        "article_type",
+        "source_name",
         "status",
         "category",
         "author",
@@ -23,7 +25,7 @@ class ArticleAdmin(admin.ModelAdmin):
         "published_at",
         "created_at",
     )
-    list_filter = ("status", "category")
+    list_filter = ("status", "article_type", "category")
     search_fields = ("title", "slug", "excerpt")
     readonly_fields = (
         "views_count",

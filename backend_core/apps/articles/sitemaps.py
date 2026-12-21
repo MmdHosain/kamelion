@@ -26,9 +26,9 @@ class ArticleSitemap(PublicOriginSitemap):
     priority = 0.8
 
     def items(self):
-        return Article.objects.filter(status=Article.PUBLISHED).order_by(
-            "-published_at", "-updated_at", "-id"
-        )
+        return Article.objects.filter(
+            status=Article.PUBLISHED, article_type=Article.INTERNAL
+        ).order_by("-published_at", "-updated_at", "-id")
 
     def lastmod(self, obj):
         return obj.updated_at or obj.published_at or obj.created_at
